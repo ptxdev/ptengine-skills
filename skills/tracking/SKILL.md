@@ -20,6 +20,19 @@ Turn the approved business goal into a small set of measurable website events. R
 - Read [Shopify event tracking](references/shopify.md) when the handoff or repository indicates Shopify. Use it to interpret platform evidence, check current App and pixel coverage, and choose a source for each approved event.
 - Compare the existing events against the approved measurement intent. If there is no approved event list, propose the smallest useful set first and confirm its business meaning before modifying collection. For each event record its name, success or interaction trigger, responsible channel, code location, and the approved attribute names, types, and sources.
 
+## Name events by where they happen and what they measure
+
+- Keep a verified existing name when it measures the same action. Preserve names required by a platform integration. Honor approved names and the project's established naming convention for new custom events.
+- If the project has no convention, suggest lowercase English snake_case in the form `page_module_action`. Use stable page and module keys from the product and a verb that describes the actual trigger. Keep dynamic details such as product IDs, route parameters, and localized button labels out of names. When approved and needed, capture them as properties.
+- Add `_success` or `_failed` to an action name when its outcome needs separate measurement. Propose only the interactions and outcomes needed for the approved goal. In the event plan, state explicitly whether each event measures a click, an attempt, or a confirmed outcome.
+
+| Example name | Trigger |
+| --- | --- |
+| `home_bestseller_product_click` | The visitor clicks a product in the homepage bestseller module. |
+| `setting_pagegroup_save` | A page-group save attempt starts. |
+| `setting_pagegroup_save_success` | The application confirms the page-group save succeeded. |
+| `setting_pagegroup_save_failed` | The application reports that the page-group save attempt failed. |
+
 ## Implement within the existing tracking setup
 
 - Reuse the existing Ptengine base tag for the target profile, including a tag owned by GTM or a site integration. If installation is required and the repository inspection agrees, use the official snippet supplied by an authorized user for the intended profile and environment. Preserve consent controls and scope. When a redirect crosses hosts, ownership is unclear, or the SID differs, verify with the site owner before changing tags.
@@ -35,7 +48,7 @@ Turn the approved business goal into a small set of measurable website events. R
 
 Run the relevant repository checks and record two independent acceptance results for each event.
 
-1. **Browser delivery.** On an authorized test site, exercise confirmed success, failure, replay, a distinct second success where applicable, and declined consent. Expect one event per independent success and zero for failure, replay or declined consent. Inspect the actual network payloads for the exact event name, approved properties, target SID, and event occurrences, including any batched events. Check for extra occurrences from other sources measuring the same business action. Record the response and verify SDK readiness and route changes where relevant. HTTP 200 or `status: success` confirms a collector response only.
+1. **Browser delivery.** On an authorized test site, exercise the approved triggers, relevant negative cases, replay, and declined consent. Expect one occurrence per independent action that meets each event's trigger. A failed save can emit an approved failure event and must emit zero success events. Replays and declined consent must add zero occurrences. Inspect the actual network payloads for the exact event name, approved properties, target SID, and event occurrences, including any batched events. Check for extra occurrences from other sources measuring the same business action. Record the response and verify SDK readiness and route changes where relevant. HTTP 200 or `status: success` confirms a collector response only.
 2. **Ptengine report ingestion.** Use a regular browser session on the authorized test site for this check. Headless traffic may be excluded as bot traffic even when the collector returns HTTP 200. Use the intended profile and its reporting time zone. After the normal processing delay, including session settlement when applicable, query the exact event name and test window. Scope the query to the test page or approved test property when needed to isolate the run. Compare the event count and property values in the report rows with the controlled successes and negative cases.
 
 Report each check as `Passed`, `Failed`, or `Pending`, with its own evidence. Require both checks to pass for full acceptance. If reporting is empty, check the profile, time window, filters and traffic eligibility. If only headless traffic was tested, repeat in a regular browser to verify reporting. Keep the report check pending during processing or when report access or a reporting-eligible test is unavailable. If the expected count or properties still differ after a valid test and the normal processing delay, mark the report check failed and record the mismatch. When the owner must finish the check, provide the report view, exact event name, expected count and properties, test window, and report filters.
